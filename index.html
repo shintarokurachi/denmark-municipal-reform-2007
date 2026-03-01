@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>デンマーク自治体再編検索 / Danmarks kommunalreform 2007</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #c60c30 0%, #a00020 100%);
+      color: white;
+      padding: 24px 32px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+
+    .flag {
+      display: inline-block;
+      margin-right: 10px;
+      font-size: 1.8rem;
+      vertical-align: middle;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px 10px 0 0;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      background: #dde3ed;
+      color: #555;
+    }
+
+    .tab-btn.active {
+      background: white;
+      color: #c60c30;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: #ccd3e0;
+    }
+
+    .tab-panel {
+      display: none;
+      background: white;
+      border-radius: 0 0 12px 12px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e4eb;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #333;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 40px;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #c60c30;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border: 2px solid #e0e4eb;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    .filter-group input[type="text"]:focus {
+      outline: none;
+      border-color: #c60c30;
+    }
+
+    .result-card {
+      background: #f8f9fc;
+      border: 1px solid #e8eaf0;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-top: 20px;
+    }
+
+    .result-card.not-found {
+      background: #fff8f8;
+      border-color: #f0d0d0;
+      color: #c00;
+      font-style: italic;
+    }
+
+    .result-arrow {
+      text-align: center;
+      font-size: 1.5rem;
+      color: #c60c30;
+      margin: 8px 0;
+    }
+
+    .muni-box {
+      background: white;
+      border: 2px solid #e0e4eb;
+      border-radius: 8px;
+      padding: 14px 18px;
+    }
+
+    .muni-box.old-style {
+      border-left: 4px solid #888;
+    }
+
+    .muni-box.new-style {
+      border-left: 4px solid #c60c30;
+    }
+
+    .muni-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .muni-meta {
+      font-size: 0.82rem;
+      color: #888;
+    }
+
+    .muni-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #eee;
+      color: #666;
+      margin-right: 6px;
+    }
+
+    .muni-tag.region-tag {
+      background: #fdecea;
+      color: #c60c30;
+    }
+
+    .old-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .old-list-item {
+      background: white;
+      border: 2px solid #e0e4eb;
+      border-left: 4px solid #888;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .old-list-item .muni-name {
+      font-size: 1rem;
+    }
+
+    .count-badge {
+      display: inline-block;
+      background: #c60c30;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+    }
+
+    .unchanged-note {
+      font-size: 0.85rem;
+      color: #888;
+      font-style: italic;
+      margin-top: 6px;
+    }
+
+    .note-box {
+      background: #fffbf0;
+      border: 1px solid #f0e0a0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: #776600;
+      margin-top: 24px;
+      line-height: 1.5;
+    }
+
+    .note-box strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+      font-style: italic;
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.2rem; }
+      .tab-btn { font-size: 0.82rem; padding: 10px 12px; }
+      .tab-panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span class="flag">🇩🇰</span>デンマーク自治体再編検索</h1>
+  <p>Danmarks kommunalreform 2007 — 271の旧自治体から98の新自治体へ</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(1)">① 合併前 → 合併後</button>
+    <button class="tab-btn" onclick="switchTab(2)">② 合併後 → 合併前</button>
+  </div>
+
+  <div id="tab1" class="tab-panel active">
+    <div class="panel-title">合併前の自治体（旧 Kommuner）を選択すると、どの新自治体になったかを表示します</div>
+
+    <div class="filter-group">
+      <input type="text" id="searchOld" placeholder="🔍 旧自治体名で絞り込み..." oninput="filterOldList()" />
+    </div>
+
+    <div class="form-group">
+      <label>旧自治体名 (2007年以前)</label>
+      <select id="oldSelect" onchange="showOldResult()" size="1">
+        <option value="">— 選択してください —</option>
+      </select>
+    </div>
+
+    <div id="result1"></div>
+  </div>
+
+  <div id="tab2" class="tab-panel">
+    <div class="panel-title">合併後の自治体（新 Kommuner）を選択すると、元となった旧自治体一覧を表示します</div>
+
+    <div class="filter-group">
+      <input type="text" id="searchNew" placeholder="🔍 新自治体名で絞り込み..." oninput="filterNewList()" />
+    </div>
+
+    <div class="form-group">
+      <label>新自治体名 (2007年以降)</label>
+      <select id="newSelect" onchange="showNewResult()" size="1">
+        <option value="">— 選択してください —</option>
+      </select>
+    </div>
+
+    <div id="result2"></div>
+  </div>
+
+  <div class="note-box">
+    <strong>⚠️ データについて / Om data</strong>
+    このデータは2007年のデンマーク自治体再編（Kommunalreformen）に基づいています。
+    一部の小規模自治体は含まれていない場合があります。正確な情報は
+    <a href="https://www.im.dk" target="_blank">Indenrigs- og Sundhedsministeriet</a>
+    または Danmarks Statistik をご参照ください。
+    ボルンホルム（Bornholm）は2003年に既に合併済みのため、旧自治体名でそのまま掲載しています。
+  </div>
+</div>
+
+<script>
+  let data = [];
+  let allOldNames = [];
+  let allNewNames = [];
+
+  async function loadCSV() {
+    try {
+      const response = await fetch('data.csv');
+      if (!response.ok) throw new Error('CSV fetch failed');
+      const text = await response.text();
+      parseCSV(text);
+    } catch (e) {
+      document.getElementById('tab1').innerHTML = '<div class="loading">⚠️ data.csv の読み込みに失敗しました。ローカルで開く場合は簡易サーバー経由でアクセスしてください（例: python3 -m http.server）</div>';
+    }
+  }
+
+  function parseCSV(text) {
+    const lines = text.trim().split('\n');
+    data = [];
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      // Handle potential commas in values (simple split on first two commas)
+      const firstComma = line.indexOf(',');
+      const secondComma = line.indexOf(',', firstComma + 1);
+      if (firstComma === -1 || secondComma === -1) continue;
+      const old_name = line.substring(0, firstComma).trim();
+      const new_name = line.substring(firstComma + 1, secondComma).trim();
+      const region = line.substring(secondComma + 1).trim();
+      if (old_name && new_name) {
+        data.push({ old_name, new_name, region });
+      }
+    }
+
+    allOldNames = [...new Set(data.map(d => d.old_name))].sort((a, b) => a.localeCompare(b, 'da'));
+    allNewNames = [...new Set(data.map(d => d.new_name))].sort((a, b) => a.localeCompare(b, 'da'));
+
+    populateOldSelect(allOldNames);
+    populateNewSelect(allNewNames);
+  }
+
+  function populateOldSelect(names) {
+    const sel = document.getElementById('oldSelect');
+    const currentVal = sel.value;
+    sel.innerHTML = '<option value="">— 選択してください —</option>';
+    names.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      if (name === currentVal) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    if (sel.value) showOldResult();
+    else document.getElementById('result1').innerHTML = '';
+  }
+
+  function populateNewSelect(names) {
+    const sel = document.getElementById('newSelect');
+    const currentVal = sel.value;
+    sel.innerHTML = '<option value="">— 選択してください —</option>';
+    names.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      if (name === currentVal) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    if (sel.value) showNewResult();
+    else document.getElementById('result2').innerHTML = '';
+  }
+
+  function filterOldList() {
+    const query = document.getElementById('searchOld').value.toLowerCase();
+    const filtered = allOldNames.filter(n => n.toLowerCase().includes(query));
+    populateOldSelect(filtered);
+  }
+
+  function filterNewList() {
+    const query = document.getElementById('searchNew').value.toLowerCase();
+    const filtered = allNewNames.filter(n => n.toLowerCase().includes(query));
+    populateNewSelect(filtered);
+  }
+
+  function showOldResult() {
+    const oldName = document.getElementById('oldSelect').value;
+    const container = document.getElementById('result1');
+    if (!oldName) { container.innerHTML = ''; return; }
+
+    const entry = data.find(d => d.old_name === oldName);
+    if (!entry) {
+      container.innerHTML = '<div class="result-card not-found">該当データが見つかりません。</div>';
+      return;
+    }
+
+    const unchanged = entry.old_name === entry.new_name;
+    const newEntries = data.filter(d => d.new_name === entry.new_name);
+
+    container.innerHTML = `
+      <div class="result-card">
+        <div class="muni-box old-style">
+          <div class="muni-name">${entry.old_name}</div>
+          <div class="muni-meta">
+            <span class="muni-tag">2007年以前</span>
+            <span class="muni-tag region-tag">${entry.region}</span>
+          </div>
+        </div>
+        <div class="result-arrow">↓</div>
+        <div class="muni-box new-style">
+          <div class="muni-name">${entry.new_name}
+            ${newEntries.length > 1 ? `<span class="count-badge">${newEntries.length}自治体が合併</span>` : ''}
+          </div>
+          <div class="muni-meta">
+            <span class="muni-tag">2007年以降</span>
+            <span class="muni-tag region-tag">${entry.region}</span>
+          </div>
+          ${unchanged ? '<div class="unchanged-note">※ この自治体は合併せず、単独で存続しました</div>' : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function showNewResult() {
+    const newName = document.getElementById('newSelect').value;
+    const container = document.getElementById('result2');
+    if (!newName) { container.innerHTML = ''; return; }
+
+    const entries = data.filter(d => d.new_name === newName);
+    if (entries.length === 0) {
+      container.innerHTML = '<div class="result-card not-found">該当データが見つかりません。</div>';
+      return;
+    }
+
+    const region = entries[0].region;
+    const unchanged = entries.length === 1 && entries[0].old_name === newName;
+
+    const oldListHTML = entries
+      .sort((a, b) => a.old_name.localeCompare(b.old_name, 'da'))
+      .map(e => `
+        <div class="old-list-item">
+          <div>
+            <div class="muni-name">${e.old_name}</div>
+            <div class="muni-meta"><span class="muni-tag">2007年以前</span></div>
+          </div>
+        </div>
+      `).join('');
+
+    container.innerHTML = `
+      <div class="result-card">
+        <div class="muni-box new-style">
+          <div class="muni-name">${newName}</div>
+          <div class="muni-meta">
+            <span class="muni-tag">2007年以降</span>
+            <span class="muni-tag region-tag">${region}</span>
+          </div>
+        </div>
+        <div class="result-arrow">↑ 構成する旧自治体 (${entries.length})</div>
+        <div class="old-list">${oldListHTML}</div>
+        ${unchanged ? '<div class="unchanged-note" style="margin-top:10px">※ この自治体は合併せず、単独で存続しました</div>' : ''}
+      </div>
+    `;
+  }
+
+  function switchTab(n) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === n - 1));
+    document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === n - 1));
+  }
+
+  loadCSV();
+</script>
+
+</body>
+</html>
